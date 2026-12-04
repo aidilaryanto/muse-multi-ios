@@ -48,7 +48,7 @@ final class TelemetryCollector {
                 let (_, getResponse) = try await URLSession.shared.data(for: getRequest)
                 code = (getResponse as? HTTPURLResponse)?.statusCode
             }
-            if let code {
+            if let code = code {
                 statusCode = code
                 online = (200..<500).contains(code)
                 latencyMs = max(1, Int64(Date().timeIntervalSince(start) * 1000))

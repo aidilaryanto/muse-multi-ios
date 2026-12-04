@@ -135,7 +135,7 @@ struct MobileFloatingNavDock: View {
                             Image(systemName: iconName(for: tab))
                                 .font(.system(size: 18))
                                 .foregroundColor(selected ? MuseColors.ink : MuseColors.dockUnselected)
-                            if let badge {
+                            if let badge = badge {
                                 Text(badge)
                                     .font(.system(size: 8, weight: .heavy))
                                     .foregroundColor(MuseColors.ink)

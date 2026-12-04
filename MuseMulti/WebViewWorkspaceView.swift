@@ -134,13 +134,13 @@ struct MuseWebViewContainer: UIViewRepresentable {
             },
             onSessionStatus: { [weak appState] vmState, vmName, expired in
                 appState?.updateAccountField(account.id) {
-                    if let vmState { $0.vmState = vmState }
-                    if let vmName { $0.vmName = vmName }
+                    if let vmState = vmState { $0.vmState = vmState }
+                    if let vmName = vmName { $0.vmName = vmName }
                     $0.sessionExpired = expired
                 }
             },
             onIncomingMessage: { [weak appState] preview in
-                guard let appState else { return }
+                guard let appState = appState else { return }
                 if appState.activeAccountId != account.id {
                     appState.updateAccountField(account.id) { $0.unreadCount += 1 }
                     MuseNotificationHelper.showIncomingMessage(accountId: account.id, accountLabel: account.label, preview: preview)

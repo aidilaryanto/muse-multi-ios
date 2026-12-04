@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import UIKit
 import WebKit
 
@@ -266,6 +267,7 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
     let accountId: String
     private weak var webView: WKWebView?
     private var progressObservation: NSKeyValueObservation?
+    private var lastDownloadFilename: String?
 
     var onProgressChanged: ((Int) -> Void)?
     var onUsageCaptured: ((MuseUsageQuota, Bool) -> Void)?
@@ -382,11 +384,12 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
                 .appendingPathComponent("Downloads", isDirectory: true)
         }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        lastDownloadFilename = suggestedFilename
         completionHandler(folder.appendingPathComponent(suggestedFilename))
     }
 
-    func webView(_ webView: WKWebView, download: WKDownload, didFinishDownloadingTo location: URL) {
-        onToast?("Unduhan selesai: \(location.lastPathComponent)")
+    func downloadDidFinish(_ download: WKDownload) {
+        onToast?("Unduhan selesai: \(lastDownloadFilename ?? "file")")
     }
 
     func webView(_ webView: WKWebView, download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
