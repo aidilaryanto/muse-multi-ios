@@ -13,7 +13,7 @@ final class MuseWebViewManager: NSObject {
     private var coordinators: [String: WebViewCoordinator] = [:]
     private var dataStores: [String: WKWebsiteDataStore] = [:]
     private var processPools: [String: WKProcessPool] = [:]
-    private var observerSource: String?
+    private var cachedObserverSource: String?
 
     var isMultiProfileSupported: Bool { true }
     var warmAccountIds: Set<String> { Set(cachedWebViews.keys) }
@@ -209,10 +209,10 @@ final class MuseWebViewManager: NSObject {
     }
 
     private func observerSource() -> String {
-        if let cached = observerSource { return cached }
+        if let cached = cachedObserverSource { return cached }
         let loaded = Bundle.main.url(forResource: "MuseObserver", withExtension: "js")
             .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
-        observerSource = loaded
+        cachedObserverSource = loaded
         return loaded
     }
 
