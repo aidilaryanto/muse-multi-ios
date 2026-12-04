@@ -120,12 +120,15 @@ struct MonitorHeaderBlock: View {
 struct StatusBadge: View {
     var status: AccountStatus
 
-    var body: some View {
-        let (bg, fg, dot): (Color, Color, Color)
+    private var colors: (Color, Color, Color) {
         switch status {
-        case .ACTIVE: (MuseColors.tealBg, MuseColors.tealInk, MuseColors.teal)
-        case .NEW: (MuseColors.yellowBg, MuseColors.yellowInk, MuseColors.yellow)
+        case .ACTIVE: return (MuseColors.tealBg, MuseColors.tealInk, MuseColors.teal)
+        case .NEW: return (MuseColors.yellowBg, MuseColors.yellowInk, MuseColors.yellow)
         }
+    }
+
+    var body: some View {
+        let (bg, fg, dot) = colors
         return HStack(spacing: 5) {
             Circle().fill(dot).frame(width: 6, height: 6)
             Text(status.label).font(MuseFont.label()).foregroundColor(fg)
@@ -145,14 +148,17 @@ struct VmStatePill: View {
         if sessionExpired {
             pill(text: "Sesi Kedaluwarsa", bg: MuseColors.dangerRed.opacity(0.14), fg: MuseColors.dangerInk, dot: MuseColors.dangerRed)
         } else if let state = vmState?.trimmingCharacters(in: .whitespaces).lowercased(), !state.isEmpty {
-            let (bg, fg, dot): (Color, Color, Color)
-            switch state {
-            case "live", "running", "active": (MuseColors.tealBg, MuseColors.tealInk, MuseColors.teal)
-            case "sleeping", "sleep", "idle", "paused": (MuseColors.surfaceSand, MuseColors.ink, MuseColors.textMuted)
-            case "error", "failed", "dead": (MuseColors.dangerRed.opacity(0.14), MuseColors.dangerInk, MuseColors.dangerRed)
-            default: (MuseColors.yellowBg, MuseColors.yellowInk, MuseColors.yellow)
-            }
+            let (bg, fg, dot) = colors(for: state)
             pill(text: "VM \(state)", bg: bg, fg: fg, dot: dot)
+        }
+    }
+
+    private func colors(for state: String) -> (Color, Color, Color) {
+        switch state {
+        case "live", "running", "active": return (MuseColors.tealBg, MuseColors.tealInk, MuseColors.teal)
+        case "sleeping", "sleep", "idle", "paused": return (MuseColors.surfaceSand, MuseColors.ink, MuseColors.textMuted)
+        case "error", "failed", "dead": return (MuseColors.dangerRed.opacity(0.14), MuseColors.dangerInk, MuseColors.dangerRed)
+        default: return (MuseColors.yellowBg, MuseColors.yellowInk, MuseColors.yellow)
         }
     }
 
@@ -244,6 +250,22 @@ struct QuotaBarRow: View {
 struct AccountUsageQuotaSection: View {
     var quota: MuseUsageQuota
 
+    private func weeklyRightText(weekly: Int) -> String {
+        var right = "\(weekly)% used"
+        if !quota.weeklyResetText.isEmpty { right += " • Reset \(quota.weeklyResetText)" }
+        return right
+    }
+
+    private func additionalRightText() -> String {
+        var right = ""
+        if let extra = quota.additionalUsedPercent { right += "\(extra)% used" }
+        if !quota.additionalLeftText.isEmpty {
+            if !right.isEmpty { right += " • " }
+            right += quota.additionalLeftText
+        }
+        return right
+    }
+
     var body: some View {
         VStack(spacing: 8) {
             HStack {
@@ -259,20 +281,11 @@ struct AccountUsageQuotaSection: View {
                 }
             }
             if let weekly = quota.weeklyUsedPercent {
-                let barColor: Color = weekly >= 90 ? MuseColors.dangerRed : weekly >= 70 ? MuseColors.yellow : MuseColors.teal
-                var right = "\(weekly)% used"
-                if !quota.weeklyResetText.isEmpty { right += " • Reset \(quota.weeklyResetText)" }
-                QuotaBarRow(title: "Weekly", valueText: right, percent: weekly, barColor: barColor)
+                QuotaBarRow(title: "Weekly", valueText: weeklyRightText(weekly: weekly), percent: weekly, barColor: weekly >= 90 ? MuseColors.dangerRed : weekly >= 70 ? MuseColors.yellow : MuseColors.teal)
             }
             if quota.additionalUsedPercent != nil || !quota.additionalLeftText.isEmpty {
-                var right = ""
-                if let extra = quota.additionalUsedPercent { right += "\(extra)% used" }
-                if !quota.additionalLeftText.isEmpty {
-                    if !right.isEmpty { right += " • " }
-                    right += quota.additionalLeftText
-                }
                 let title = quota.additionalPermanent ? "Additional • Permanen" : "Additional"
-                QuotaBarRow(title: title, valueText: right, percent: quota.additionalUsedPercent ?? 0, barColor: MuseColors.lavenderDeep)
+                QuotaBarRow(title: title, valueText: additionalRightText(), percent: quota.additionalUsedPercent ?? 0, barColor: MuseColors.lavenderDeep)
             }
         }
         .padding(.horizontal, 12)

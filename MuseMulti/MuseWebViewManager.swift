@@ -125,7 +125,7 @@ final class MuseWebViewManager: NSObject {
 
     func triggerWebAction(accountId: String, testId: String) {
         guard let webView = cachedWebViews[accountId] else { return }
-        let quoted = (try? JSONSerialization.data(withJSONObject: testId).flatMap { String(data: $0, encoding: .utf8) }) ?? "\"\(testId)\""
+        let quoted = (try? JSONSerialization.data(withJSONObject: testId)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"\(testId)\""
         let script = "(function(){var el=document.querySelector('[data-testid='+\(quoted)+']');if(el){el.click();return true;}return false;})()"
         webView.evaluateJavaScript(script, completionHandler: nil)
     }

@@ -8,7 +8,7 @@ enum MuseNotificationHelper {
     static func requestAuthorizationIfNeeded() {
         guard !UserDefaults.standard.bool(forKey: askedKey) else { return }
         UserDefaults.standard.set(true, forKey: askedKey)
-        UNUserNotificationCenter.current().requestAuthorization(options: [.banner, .sound, .badge]) { _, _ in }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 
     static func showIncomingMessage(accountId: String, accountLabel: String, preview: String) {

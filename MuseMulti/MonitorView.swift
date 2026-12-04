@@ -150,7 +150,7 @@ struct DonutView: View {
             context.stroke(background, with: .color(.white.opacity(0.75)), style: StrokeStyle(lineWidth: strokeWidth, lineCap: .round))
             if ratio > 0 {
                 var foreground = Path()
-                foreground.addArc(center: CGPoint(x: size.width / 2, y: size.height / 2), radius: diameter / 2, startAngle: .degrees(135), endAngle: .degrees(135 + 270 * ratio), clockwise: false)
+                foreground.addArc(center: CGPoint(x: size.width / 2, y: size.height / 2), radius: diameter / 2, startAngle: .degrees(135), endAngle: .degrees(135 + 270 * Double(ratio)), clockwise: false)
                 context.stroke(foreground, with: .color(MuseColors.teal), style: StrokeStyle(lineWidth: strokeWidth, lineCap: .round))
             }
             _ = rect
@@ -541,13 +541,16 @@ struct AccountQuotaSummaryCard: View {
                                     }
                                     return "Weekly: -"
                                 }()
-                                var extraSummary = "Extra: "
-                                if let extra = quota.additionalUsedPercent {
-                                    extraSummary += "\(extra)% used"
-                                } else {
-                                    extraSummary += "-"
-                                }
-                                if !quota.additionalLeftText.isEmpty { extraSummary += " • \(quota.additionalLeftText)" }
+                                let extraSummary: String = {
+                                    var text = "Extra: "
+                                    if let extra = quota.additionalUsedPercent {
+                                        text += "\(extra)% used"
+                                    } else {
+                                        text += "-"
+                                    }
+                                    if !quota.additionalLeftText.isEmpty { text += " • \(quota.additionalLeftText)" }
+                                    return text
+                                }()
                                 Text("\(weeklySummary)  |  \(extraSummary)")
                                     .font(.system(size: 11, weight: .medium))
                                     .foregroundColor(MuseColors.textSecondary)
