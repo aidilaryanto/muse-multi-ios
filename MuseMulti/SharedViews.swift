@@ -96,17 +96,20 @@ struct MonitorHeaderBlock: View {
         }
     }
 
-    private var statusPill: some View {
-        let (bg, fg, text): (Color, Color, String)
+    private var statusPillColors: (Color, Color, String) {
         if telemetry.isProbing {
-            (MuseColors.yellowSoft, MuseColors.yellowInk, "Uji")
+            return (MuseColors.yellowSoft, MuseColors.yellowInk, "Uji")
         } else if telemetry.museOnline == true {
-            (MuseColors.tealBg, MuseColors.tealInk, "Online")
+            return (MuseColors.tealBg, MuseColors.tealInk, "Online")
         } else if telemetry.museOnline == false {
-            (MuseColors.pinkSoft, MuseColors.pinkDeep, "Offline")
+            return (MuseColors.pinkSoft, MuseColors.pinkDeep, "Offline")
         } else {
-            (MuseColors.surfaceSand, MuseColors.ink, "Siap")
+            return (MuseColors.surfaceSand, MuseColors.ink, "Siap")
         }
+    }
+
+    private var statusPill: some View {
+        let (bg, fg, text) = statusPillColors
         return Text(text)
             .font(MuseFont.label())
             .foregroundColor(fg)
