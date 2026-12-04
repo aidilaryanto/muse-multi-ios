@@ -80,7 +80,7 @@ final class TelemetryCollector {
     private static func profileStorageBytes() -> Int64 {
         let fileManager = FileManager.default
         guard let library = fileManager.urls(for: .libraryDirectory, in: .userDomainMask).first else { return 0 }
-        let candidates = [
+        let candidates: [URL] = [
             library.appendingPathComponent("WebKit"),
             library.appendingPathComponent("Caches"),
             fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first
